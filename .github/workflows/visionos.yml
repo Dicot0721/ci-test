@@ -1,0 +1,20 @@
+name: visionOS Test
+
+on: [push]
+
+jobs:
+  test:
+    runs-on: macos-latest
+
+    steps:
+      - name: Set up build environment
+        run: |
+          brew install vcpkg
+          git clone https://github.com/Dicot0721/vcpkg -b xros "$HOME/vcpkg"
+          echo VCPKG_ROOT="$HOME/vcpkg" >> "$GITHUB_ENV"
+
+      - name: Build zlib
+        run: "vcpkg install zlib:arm64-visionos-simulator"
+
+      - name: Show zlib info
+        run: otool -l "$VCPKG_ROOT/installed/arm64-visionos-simulator/lib/libz.a"
