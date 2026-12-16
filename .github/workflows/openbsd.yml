@@ -1,0 +1,29 @@
+name: OpenBSD Test
+
+on: [push]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: vmactions/openbsd-vm@v1
+        with:
+          release: "7.8"
+          prepare: pkg_add -Iv bash cmake coreutils curl git ninja zip unzip-6.0p18-iconv autoconf-2.72p0 autoconf-archive gmake python-3.12.13 patchelf nasm
+          run: |
+            set -e
+            git clone https://github.com/microsoft/vcpkg "$HOME/vcpkg"
+            cd "$HOME/vcpkg"
+            git fetch origin
+            git reset --hard
+            git checkout 34823ada10080ddca99b60e85f80f55e18a44eea
+            git apply --ignore-space-change --ignore-whitespace --3way "${{ github.workspace }}/ffmpeg.patch"
+            ./bootstrap-vcpkg.sh
+
+      - shell: openbsd {0}
+        run: |
+          export VCPKG_FORCE_SYSTEM_BINARIES=1
+          "$HOME/vcpkg/vcpkg" install ffmpeg[avcodec,avfilter,avdevice,avformat,swresample,swscale]:x64-openbsd
